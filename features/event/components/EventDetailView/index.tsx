@@ -630,7 +630,8 @@ export default function EventDetailView({ contentId }: { contentId: string }) {
           <div className="flex min-w-0 flex-col gap-4">
             <EventInfo event={event} />
             <p className="px-2 text-[11px] leading-relaxed text-gray-400">
-              한국관광공사 TourAPI 기준 정보예요. 일정·요금은 주최 측 사정으로 바뀔 수 있으니 방문 전 확인하세요.
+              {!event.curated && "한국관광공사 TourAPI 기준 정보예요. "}
+              일정·요금은 주최 측 사정으로 바뀔 수 있으니 방문 전 확인하세요.
             </p>
           </div>
           <aside className="lg:sticky lg:top-24 lg:self-start">

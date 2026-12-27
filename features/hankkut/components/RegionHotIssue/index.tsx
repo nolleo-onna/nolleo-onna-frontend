@@ -25,7 +25,7 @@ function HotIssueCard({ item }: { item: HotIssueItem }) {
   if (item.kind === "event") {
     return (
       <Link href={item.href} className={`${CARD} bg-navy-900`}>
-        {item.imageUrl && (
+        {item.imageUrl ? (
           <>
             {/* 포스터가 잘리지 않게 원본은 contain, 빈 곳은 같은 이미지를 흐려 채운다 */}
             <Image src={item.imageUrl} alt="" aria-hidden fill quality={30} sizes="280px" className="scale-110 object-cover opacity-60 blur-xl" />
@@ -38,6 +38,8 @@ function HotIssueCard({ item }: { item: HotIssueItem }) {
               className="object-contain transition-transform duration-500 group-hover:scale-[1.03]"
             />
           </>
+        ) : (
+          <div className="flex h-full items-center justify-center bg-gradient-to-br from-ocean-600 to-navy-700 text-6xl">🎪</div>
         )}
         <div className="absolute inset-0 bg-gradient-to-t from-black/85 via-black/10 to-black/30" />
         <div className="absolute left-3 top-3 flex flex-wrap items-center gap-1.5">
