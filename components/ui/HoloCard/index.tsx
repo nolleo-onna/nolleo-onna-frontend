@@ -75,11 +75,6 @@ export default function HoloCard({ children, className = "" }: HoloCardProps) {
     if (reduceMotion || e.pointerType !== "mouse" || e.button !== 0) return;
     press.current = { x: e.clientX, y: e.clientY, moved: false };
     suppressClick.current = false;
-    try {
-      e.currentTarget.setPointerCapture(e.pointerId);
-    } catch {
-      // 캡처를 못 해도 카드 위에서는 그대로 동작한다
-    }
     trackGlare(e);
     scale.set(1.1);
     lift.set(-18);
@@ -93,7 +88,15 @@ export default function HoloCard({ children, className = "" }: HoloCardProps) {
     if (press.current) {
       const dx = e.clientX - press.current.x;
       const dy = e.clientY - press.current.y;
-      if (Math.hypot(dx, dy) > CLICK_SLOP) press.current.moved = true;
+      if (!press.current.moved && Math.hypot(dx, dy) > CLICK_SLOP) {
+        press.current.moved = true;
+        // 끌기 시작한 뒤에만 캡처한다 — 누르자마자 캡처하면 click이 이 래퍼로 가서 안쪽 링크가 안 눌린다
+        try {
+          e.currentTarget.setPointerCapture(e.pointerId);
+        } catch {
+          // 캡처를 못 해도 카드 위에서는 그대로 동작한다
+        }
+      }
       // 끈 방향 쪽 모서리가 눌려 들어가도록 — 카드 폭만큼 끌면 최대 기울기
       rotateYTarget.set(clamp((dx / rect.width) * MAX_DRAG_TILT_Y * 2.2, MAX_DRAG_TILT_Y));
       rotateXTarget.set(clamp((-dy / rect.height) * MAX_DRAG_TILT_X * 2.2, MAX_DRAG_TILT_X));
@@ -121,8 +124,12 @@ export default function HoloCard({ children, className = "" }: HoloCardProps) {
     setLifted(false);
   };
 
-  const handlePointerLeave = () => {
-    if (press.current) return;
+  const handlePointerLeave = (e: React.PointerEvent<HTMLDivElement>) => {
+    // 캡처 전에 카드 밖으로 나가면 pointerup을 못 받으니 여기서 내려놓는다
+    if (press.current) {
+      release(e, false);
+      return;
+    }
     rotateXTarget.set(0);
     rotateYTarget.set(0);
     glareOpacity.set(0);
