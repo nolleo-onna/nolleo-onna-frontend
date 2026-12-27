@@ -72,6 +72,11 @@ export function sortActiveEvents<T extends EventPeriod>(events: T[], today: stri
   return [...ongoing, ...upcoming];
 }
 
+/** 홈처럼 몇 장만 보이는 자리용 — 사진 있는 행사를 앞으로. 각 묶음 안의 순서는 그대로 둔다 */
+export function putPhotoEventsFirst<T extends Pick<BusanEvent, "firstImage">>(events: T[]): T[] {
+  return [...events.filter((event) => event.firstImage), ...events.filter((event) => !event.firstImage)];
+}
+
 /** "2026.09.04 – 09.19" · 하루짜리면 날짜 하나 · 해가 넘어가면 종료일에도 연도 */
 export function formatEventPeriod(start: string, end: string): string {
   const [sy, sm, sd] = start.split("-");

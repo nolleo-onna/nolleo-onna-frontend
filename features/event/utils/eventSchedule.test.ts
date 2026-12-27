@@ -5,6 +5,7 @@ import {
   getEventBadge,
   getEventStatus,
   groupEventsByStatus,
+  putPhotoEventsFirst,
   sortActiveEvents,
 } from "./eventSchedule";
 
@@ -73,5 +74,17 @@ describe("formatEventPeriod", () => {
 
   it("해가 넘어가면 종료일에도 연도를 붙인다", () => {
     expect(formatEventPeriod("2026-12-20", "2027-01-05")).toBe("2026.12.20 – 2027.01.05");
+  });
+});
+
+describe("putPhotoEventsFirst", () => {
+  it("사진 있는 행사를 앞으로 보내고 각 묶음 안의 순서는 지킨다", () => {
+    const events = [
+      { title: "a", firstImage: null },
+      { title: "b", firstImage: "b.jpg" },
+      { title: "c", firstImage: "" },
+      { title: "d", firstImage: "d.jpg" },
+    ];
+    expect(putPhotoEventsFirst(events).map((event) => event.title)).toEqual(["b", "d", "a", "c"]);
   });
 });
