@@ -65,6 +65,7 @@ function formatPeriod(start: string, end: string | null): string | undefined {
 
 /**
  * 축제 후보 — 행사 목록은 한 번 받아두고 클라이언트에서 거른다.
+ * 직접 넣은 행사(curated)는 서버가 몰라 코스 중심 좌표를 못 찾으므로 후보에서 뺀다.
  * 목록 API에 keyword 파라미터가 없고, 부산 행사 수가 많지 않아 매번 요청할 이유가 없다.
  */
 export function useFestivalSuggestions(keyword: string) {
@@ -75,7 +76,7 @@ export function useFestivalSuggestions(keyword: string) {
     if (trimmed.length === 0 || !data) return EMPTY;
     const needle = trimmed.replace(/\s/g, "");
     return data
-      .filter((event) => event.title.replace(/\s/g, "").includes(needle))
+      .filter((event) => !event.curated && event.title.replace(/\s/g, "").includes(needle))
       .slice(0, SUGGEST_LIMIT)
       .map((event) => ({
         id: event.contentId,
@@ -124,7 +125,7 @@ export function useActiveFestivalPicks() {
   const picks = useMemo<Suggestion[]>(() => {
     if (!data) return EMPTY;
     const today = toDateKey(new Date());
-    return sortActiveEvents(data, today)
+    return sortActiveEvents(data.filter((event) => !event.curated), today)
       .slice(0, PICKS_LIMIT)
       .map((event) => ({
         id: event.contentId,

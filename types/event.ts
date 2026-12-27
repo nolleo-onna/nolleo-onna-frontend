@@ -25,4 +25,6 @@ export interface BusanEvent {
   sponsor2Tel: string | null;
   ageLimit: string | null;
   eventHomepage: string | null;
+  /** 서버에 없어 프론트가 직접 넣은 행사 (features/event/data/curatedEvents.ts) */
+  curated?: boolean;
 }
