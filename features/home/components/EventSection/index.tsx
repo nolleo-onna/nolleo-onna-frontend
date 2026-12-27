@@ -90,7 +90,7 @@ export default function EventSection() {
                           {/* 포스터는 그 행사의 한끗 정보로 — 행사 자체 상세는 "행사 전체보기"에서 들어간다 */}
                           <Link href={getEventHankkutHref(event)} className="group block">
                             <div className="relative aspect-[3/4] overflow-hidden rounded-[18px] bg-navy-800 shadow-[0_30px_60px_-24px_rgba(0,0,0,0.8)] ring-1 ring-white/10">
-                              {event.firstImage && (
+                              {event.firstImage ? (
                                 <>
                                   {/* 포스터가 잘리지 않게 원본은 contain, 빈 곳은 같은 이미지를 흐려 채운다 */}
                                   <Image
@@ -111,6 +111,10 @@ export default function EventSection() {
                                     className="object-contain transition-transform duration-500 group-hover:scale-[1.03]"
                                   />
                                 </>
+                              ) : (
+                                <div className="flex h-full items-center justify-center bg-gradient-to-br from-ocean-600 to-navy-700 text-6xl">
+                                  🎪
+                                </div>
                               )}
                               <HoloGlare />
                               <span
