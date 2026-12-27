@@ -41,7 +41,7 @@ export default function EventListView() {
         <p className="text-xs font-semibold uppercase tracking-widest text-pink-500">Busan Events</p>
         <h1 className="mt-1 text-2xl font-bold text-navy-900 md:text-3xl">부산 축제·공연</h1>
         <p className="mt-2 text-sm text-gray-500">
-          한국관광공사에 등록된 부산 행사예요. 일정은 주최 측 사정으로 바뀔 수 있으니 방문 전 확인하세요.
+          일정은 주최 측 사정으로 바뀔 수 있으니 방문 전 확인하세요.
         </p>
       </header>
 
