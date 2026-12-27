@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useRef } from "react";
+import { useEffect, useRef, useState } from "react";
 import { useQuery } from "@tanstack/react-query";
 import { useCongestion } from "@/features/home/hooks/useCongestion";
 import { getDistrictSummaries } from "@/features/home/utils/congestion";
@@ -31,6 +31,8 @@ type DistrictPaths = Record<string, [number, number][][]>;
 export default function CrowdMap({ selectedDistrict, onSelectDistrict, onSelectSpot, spotMarkers }: CrowdMapProps) {
   const mapRef = useRef<HTMLDivElement>(null);
   const mapInstanceRef = useRef<kakao.maps.Map | null>(null);
+  // 혼잡도·경계 데이터가 지도보다 먼저 오면 그리기 effect가 빈손으로 끝난다 — 지도가 준비되면 다시 돌린다
+  const [isMapReady, setIsMapReady] = useState(false);
   const overlaysRef = useRef<kakao.maps.CustomOverlay[]>([]);
   const polygonsRef = useRef<kakao.maps.Polygon[]>([]);
   const spotOverlaysRef = useRef<kakao.maps.CustomOverlay[]>([]);
@@ -56,6 +58,7 @@ export default function CrowdMap({ selectedDistrict, onSelectDistrict, onSelectS
           level: DEFAULT_LEVEL,
         });
         mapInstanceRef.current = map;
+        setIsMapReady(true);
       });
     };
 
@@ -105,7 +108,7 @@ export default function CrowdMap({ selectedDistrict, onSelectDistrict, onSelectS
       map.setLevel(DEFAULT_LEVEL);
       map.panTo(new kakao.maps.LatLng(BUSAN_CENTER.lat, BUSAN_CENTER.lng));
     }
-  }, [selectedDistrict]);
+  }, [selectedDistrict, isMapReady]);
 
   useEffect(() => {
     const map = mapInstanceRef.current;
@@ -271,7 +274,7 @@ export default function CrowdMap({ selectedDistrict, onSelectDistrict, onSelectS
         overlaysRef.current.push(overlay);
       });
     }
-  }, [congestion, selectedDistrict, onSelectDistrict, districtPaths]);
+  }, [congestion, selectedDistrict, onSelectDistrict, districtPaths, isMapReady]);
 
   // 구 선택 시 그 구의 상세 스팟 마커(작은 칩)를 그린다
   useEffect(() => {
@@ -329,7 +332,7 @@ export default function CrowdMap({ selectedDistrict, onSelectDistrict, onSelectS
       );
       map.setBounds(bounds, 60, 60, 60, 60);
     }
-  }, [selectedDistrict, spotMarkers, onSelectSpot]);
+  }, [selectedDistrict, spotMarkers, onSelectSpot, isMapReady]);
 
   return (
     <section className="relative flex-1">

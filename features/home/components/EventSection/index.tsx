@@ -13,6 +13,7 @@ import { getEventHankkutHref } from "@/features/hankkut/utils/eventHankkutLink";
 import {
   formatEventPeriod,
   getEventBadge,
+  putPhotoEventsFirst,
   sortActiveEvents,
   toDateKey,
 } from "@/features/event/utils/eventSchedule";
@@ -23,7 +24,7 @@ const OFFSETS = ["md:translate-y-0", "md:translate-y-10", "md:-translate-y-2", "
 
 /**
  * 지금 열리는 부산 행사 — 홈에서 유일하게 화면 끝까지 차는 어두운 띠. 행사 상세처럼 포스터가 기울어진 채
- * 떠올라 제자리에 앉고, 마우스로 누른 채 끌면 카드처럼 기울며 광택이 따라온다. 진행 중(곧 끝나는 순) → 곧 시작하는 순, 보여줄 게 없거나 실패하면 통째로 숨긴다.
+ * 떠올라 제자리에 앉고, 마우스로 누른 채 끌면 카드처럼 기울며 광택이 따라온다. 진행 중(곧 끝나는 순) → 곧 시작하는 순에서 사진 있는 행사를 먼저 보여준다. 보여줄 게 없거나 실패하면 통째로 숨긴다.
  */
 export default function EventSection() {
   const { data, isPending, isError } = useEvents();
@@ -32,7 +33,7 @@ export default function EventSection() {
 
   if (isError || (!isPending && active.length === 0)) return null;
 
-  const posters = active.slice(0, POSTER_COUNT);
+  const posters = putPhotoEventsFirst(active).slice(0, POSTER_COUNT);
   const backdrop = posters.find((event) => event.firstImage)?.firstImage;
 
   return (

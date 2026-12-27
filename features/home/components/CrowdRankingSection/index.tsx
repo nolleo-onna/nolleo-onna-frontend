@@ -8,7 +8,6 @@ import { MapPin } from "lucide-react";
 
 import SectionHeader from "@/features/home/components/SectionHeader";
 import { CROWD_STYLE } from "@/features/crowd/utils/crowdUtils";
-import { CROWD_FALLBACK_SPOTS, RELAXED_FALLBACK_SPOTS } from "@/features/home/data/crowdFallbackSpots";
 import { useCongestion } from "@/features/home/hooks/useCongestion";
 import { getLeastCongested, getTopCongested } from "@/features/home/utils/congestion";
 
@@ -23,20 +22,29 @@ const TABS: { id: Mode; label: string }[] = [
 
 /**
  * 오늘 혼잡도 순위 — 붐빌 곳/여유로운 곳 캐러셀 두 줄을 탭 하나로 합쳤다.
+ * 보여줄 실데이터가 없거나 실패하면 통째로 숨긴다.
  * 왼쪽은 고른(마우스를 올린) 곳의 큰 사진, 오른쪽은 1~5위 목록과 집중률 막대. 카드 줄 대신 "순위표"로 읽힌다.
  */
 export default function CrowdRankingSection() {
   const [mode, setMode] = useState<Mode>("crowd");
   const [active, setActive] = useState(0);
-  const { data: congestion } = useCongestion();
+  const { data: congestion, isPending } = useCongestion();
 
-  // 실데이터: 붐빌 곳=집중률 상위, 여유로운 곳=하위. 구 목록은 와도 관광지 목록이 비면 대체 데이터로
-  const real = congestion?.length
-    ? mode === "crowd"
-      ? getTopCongested(congestion, RANK_COUNT)
-      : getLeastCongested(congestion, RANK_COUNT)
-    : [];
-  const spots = real.length ? real : mode === "crowd" ? CROWD_FALLBACK_SPOTS : RELAXED_FALLBACK_SPOTS;
+  // 붐빌 곳=집중률 상위, 여유로운 곳=하위
+  const spots =
+    mode === "crowd"
+      ? getTopCongested(congestion ?? [], RANK_COUNT)
+      : getLeastCongested(congestion ?? [], RANK_COUNT);
+
+  if (isPending) {
+    return (
+      <section aria-busy className="py-8 md:py-12">
+        <div className="animate-shimmer h-[420px] rounded-[24px]" />
+      </section>
+    );
+  }
+  if (spots.length === 0) return null;
+
   const current = spots[Math.min(active, spots.length - 1)];
 
   const switchMode = (next: Mode) => {
