@@ -104,12 +104,14 @@ export default function DistrictPanel({ district, spots, onClose }: DistrictPane
         <p className="text-[11px] font-semibold text-ocean-600">지금 이 지역은</p>
         <div className="mt-0.5 flex items-center gap-2">
           <h2 className="text-lg font-bold text-navy-900">{district}</h2>
-          <span
-            className="rounded-full px-2 py-0.5 text-[11px] font-bold"
-            style={{ backgroundColor: avgStyle.bg, color: avgStyle.text }}
-          >
-            평균 {avgLevel} · {avgRate}%
-          </span>
+          {spots.length > 0 && (
+            <span
+              className="rounded-full px-2 py-0.5 text-[11px] font-bold"
+              style={{ backgroundColor: avgStyle.bg, color: avgStyle.text }}
+            >
+              평균 {avgLevel} · {avgRate}%
+            </span>
+          )}
         </div>
       </div>
 
